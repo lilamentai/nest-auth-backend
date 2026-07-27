@@ -67,7 +67,11 @@ export class AuthService {
         const { password, ...userTanpaPassword } = user;
 
         // 6. Cetak Gelang JWT (Bungkus ID dan Username ke dalam tiket)
-        const tiketPayload = { sub: user.id, username: user.username };
+        const tiketPayload = {
+            sub: user.id,
+            username: user.username,
+            role: user.role
+        };
         const tiketJwt = await this.jwtService.signAsync(tiketPayload);
 
         return {
@@ -76,5 +80,16 @@ export class AuthService {
             user: userTanpaPassword
         };
 
+    }
+
+    async getAllUsers() {
+        const semuaUser = await this.prisma.user.findMany();
+
+        const userAman = semuaUser.map((orang) => {
+            const { password, ...dataTanpaPassword } = orang;
+
+            return dataTanpaPassword;
+        });
+        return userAman;
     }
 }
