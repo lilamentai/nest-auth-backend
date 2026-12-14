@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAuth — Enterprise Identity Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #09090b;
+      --bg-surface: #111116;
+      --bg-elevated: #18181f;
+      --bg-input: #0e0e12;
+      --border: #272732;
+      --border-focus: #7c3aed;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, 0.14);
+      --accent-text: #c4b5fd;
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f8f7fc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f3f1fa;
+      --bg-input: #ffffff;
+      --border: #e4e1ef;
+      --border-focus: #6d28d9;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-soft: rgba(109, 40, 217, 0.08);
+      --accent-text: #6d28d9;
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --shadow: 0 12px 32px -10px rgba(24, 24, 27, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 64px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-icon {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+    }
+
+    /* Main Container */
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    /* Auth Card */
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-header {
+      margin-bottom: 24px;
+    }
+
+    .auth-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .auth-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-elevated);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    /* Dashboard */
+    .dashboard {
+      width: 100%;
+      max-width: 960px;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .dashboard.show {
+      display: flex;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .info-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <span>NexusAuth</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="btn-icon" type="button">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light</span>
+      </button>
+      <button id="logoutBtn" class="btn-icon hidden" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Auth View -->
+    <section id="authView" class="auth-card">
+      <div class="auth-header">
+        <h1>Enterprise Identity</h1>
+        <p>Masuk atau daftarkan akun Anda untuk mengakses portal.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLogin" type="button">Masuk</button>
+        <button class="tab-btn" id="tabRegister" type="button">Daftar</button>
+      </div>
+
+      <div id="authAlert" class="alert"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" placeholder="Masukkan username" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" required />
+        </div>
+        <button id="loginSubmit" class="btn-primary" type="submit">Masuk ke Portal</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input id="regUsername" type="text" placeholder="Pilih username" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" type="password" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+        <button id="regSubmit" class="btn-primary" type="submit">Buat Akun</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardView" class="dashboard">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Profil Pengguna</div>
+          </div>
+          <span id="userRoleBadge" class="badge">USER</span>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">User ID</div>
+            <div class="info-value" id="profileId">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Username</div>
+            <div class="info-value" id="profileUsername">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Status</div>
+            <div class="info-value" id="profileMessage">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="panel hidden">
+        <div class="panel-header">
+          <div class="panel-title">Direktori Pengguna (Admin)</div>
+          <span class="badge">ADMIN ACCESS</span>
+        </div>
+        <p id="adminSecret" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(theme) {
+      html.setAttribute('data-theme', theme);
+      localStorage.setItem('nexus_theme', theme);
+      if (theme === 'dark') {
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'Light';
+      } else {
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'Dark';
+      }
+    }
+
+    applyTheme(localStorage.getItem('nexus_theme') || 'dark');
+    themeToggle.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // Tabs
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authAlert = document.getElementById('authAlert');
+
+    function showAlert(msg, type = 'error') {
+      authAlert.textContent = msg;
+      authAlert.className = `alert show alert-${type}`;
+    }
+
+    function clearAlert() {
+      authAlert.className = 'alert';
+      authAlert.textContent = '';
+    }
+
+    tabLogin.addEventListener('click', () => {
+      clearAlert();
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+    });
+
+    tabRegister.addEventListener('click', () => {
+      clearAlert();
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+    });
+
+    // Auth & Dashboard
+    const authView = document.getElementById('authView');
+    const dashboardView = document.getElementById('dashboardView');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminPanel = document.getElementById('adminPanel');
+
+    function getToken() {
+      return localStorage.getItem('nexus_token');
+    }
+
+    function setToken(token) {
+      localStorage.setItem('nexus_token', token);
+    }
+
+    function logout() {
+      localStorage.removeItem('nexus_token');
+      dashboardView.classList.remove('show');
+      authView.classList.remove('hidden');
+      logoutBtn.classList.add('hidden');
+      adminPanel.classList.add('hidden');
+    }
+
+    logoutBtn.addEventListener('click', logout);
+
+    async function loadDashboard() {
+      const token = getToken();
+      if (!token) return;
+
+      try {
+        const res = await fetch('/auth/profile', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          logout();
+          return;
+        }
+
+        const data = await res.json();
+        const user = data.identitasKamu || {};
+
+        document.getElementById('profileId').textContent = user.sub ?? user.id ?? '-';
+        document.getElementById('profileUsername').textContent = user.username ?? '-';
+        document.getElementById('profileMessage').textContent = data.message ?? 'Terautentikasi';
+        document.getElementById('userRoleBadge').textContent = user.role ?? 'USER';
+
+        authView.classList.add('hidden');
+        dashboardView.classList.add('show');
+        logoutBtn.classList.remove('hidden');
+
+        if (user.role === 'ADMIN') {
+          await loadAdminData(token);
+        }
+      } catch {
+        logout();
+      }
+    }
+
+    async function loadAdminData(token) {
+      try {
+        const [dashRes, usersRes] = await Promise.all([
+          fetch('/auth/admin-dashboard', { headers: { Authorization: `Bearer ${token}` } }),
+          fetch('/auth/users', { headers: { Authorization: `Bearer ${token}` } })
+        ]);
+
+        if (dashRes.ok) {
+          const dash = await dashRes.json();
+          document.getElementById('adminSecret').textContent = dash.rahasiaPerusahaan || '';
+        }
+
+        if (usersRes.ok) {
+          const usersData = await usersRes.json();
+          const tbody = document.getElementById('usersTableBody');
+          tbody.innerHTML = '';
+          (usersData.data || []).forEach((u) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${u.id ?? '-'}</td>
+              <td>${u.username ?? '-'}</td>
+              <td><span class="badge">${u.role ?? 'USER'}</span></td>
+            `;
+            tbody.appendChild(tr);
+          });
+          adminPanel.classList.remove('hidden');
+        }
+      } catch {
+        // Ignore if not admin
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const btn = document.getElementById('loginSubmit');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('loginUsername').value.trim(),
+            password: document.getElementById('loginPassword').value
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = Array.isArray(data.message) ? data.message.join(', ') : (data.message || 'Login gagal');
+          showAlert(msg, 'error');
+          return;
+        }
+
+        const token = data.token || data.access_token;
+        if (token) {
+          setToken(token);
+          await loadDashboard();
+        } else {
+          showAlert('Token tidak ditemukan pada respons server.', 'error');
+        }
+      } catch {
+        showAlert('Tidak dapat terhubung ke server.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert();
+      const btn = document.getElementById('regSubmit');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('regUsername').value.trim(),
+            password: document.getElementById('regPassword').value
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = Array.isArray(data.message) ? data.message.join(', ') : (data.message || 'Registrasi gagal');
+          showAlert(msg, 'error');
+          return;
+        }
+
+        showAlert('Akun berhasil dibuat! Silakan masuk.', 'success');
+        tabLogin.click();
+      } catch {
+        showAlert('Tidak dapat terhubung ke server.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>
